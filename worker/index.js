@@ -107,7 +107,7 @@ export default {async fetch(request,env){
  if(url.pathname==="/admin/leads"&&request.method==="GET"){
   // This route is only enabled when a separately configured admin token is supplied.
   if(!env.LEAD_ADMIN_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.LEAD_ADMIN_TOKEN)return json({error:"Unauthorized"},401);
-  const list=await env.BUCKET.list({prefix:"leads/",limit:100});const leads=await Promise.all(list.objects.map(async o=>JSON.parse(await (await env.BUCKET.get(o.key)).text())));return json({leads,cursor:list.truncated?list.cursor:null});
+  const list=await env.BUCKET.list({prefix:"leads/",limit:100,...(url.searchParams.get("cursor")?{cursor:url.searchParams.get("cursor")}:{})});const leads=await Promise.all(list.objects.map(async o=>JSON.parse(await (await env.BUCKET.get(o.key)).text())));return json({leads,cursor:list.truncated?list.cursor:null});
  }
  if(url.pathname!=="/")return new Response("Not found",{status:404});
  const lang=url.searchParams.get("lang")==="es"?"es":"en";
