@@ -65,6 +65,9 @@ async function main(){
   process.on('SIGTERM',shutdown);
   process.on('SIGINT',shutdown);
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+// Hostinger imports the entry module instead of running it as the CLI script.
+// Start in either mode; keep createServer importable by the Node test runner.
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if(invokedDirectly || !process.env.NODE_TEST_CONTEXT){
   main().catch(()=>{console.error('Truckside could not start. Check configuration and dependencies.');process.exitCode=1});
 }
